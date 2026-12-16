@@ -3266,7 +3266,13 @@ $lastModified = file_exists($dbFile) ? date('Y-m-d H:i:s', filemtime($dbFile)) :
                             }
                             $isLocator = !$useRowid && $name === $pkCol;
                             echo '<div class="data-field"><label for="edit-' . h($name) . '">' . h($name) . ' <small>(' . h($column['type'] ?: 'ANY') . ')</small></label>';
-                            echo '<input id="edit-' . h($name) . '" type="text" name="' . h($name) . '" value="' . h($value ?? '') . '"' . ($isLocator ? ' readonly' : '') . '>';
+                            if (h($column['type'] ?? '') == 'TEXT' && mb_strlen(h($value ?? '')) > 20) {
+                                echo '<textarea id="edit-' . h($name) . '" rows="' . min(10, ceil(mb_strlen(h($value ?? '')) / 20)) . '" wrap="soft" name="' . h($name) . '"' . ($isLocator ? ' readonly' : '') . '>';
+                                echo h($value ?? '');
+                                echo '</textarea>';
+                            } else {
+                                echo '<input id="edit-' . h($name) . '" type="text" name="' . h($name) . '" value="' . h($value ?? '') . '"' . ($isLocator ? ' readonly' : '') . '>';
+                            }
                             if (!$isLocator) {
                                 echo '<label class="null-toggle"><input type="checkbox" name="null_fields[]" value="' . h($name) . '"' . ($value === null ? ' checked' : '') . '> NULL</label>';
                             } else {
